@@ -1,6 +1,15 @@
 class EnWord {
   static String toWord(String inputNumber) {
-    int number = int.parse(inputNumber);
+    var parsed = int.tryParse(inputNumber);
+    if (parsed == null) {
+      throw FormatException(
+          'Cannot convert "$inputNumber" to English words: not a valid integer');
+    }
+    if (inputNumber.length > 15) {
+      throw ArgumentError(
+          'Number "$inputNumber" exceeds maximum supported length of 15 digits');
+    }
+    int number = parsed;
     if (number == 0) {
       return "zero";
     }
@@ -267,7 +276,16 @@ class FaWord {
   }
 
   static String toWord(String inputNumber) {
-    int number = int.parse(inputNumber);
+    var parsed = int.tryParse(inputNumber);
+    if (parsed == null) {
+      throw FormatException(
+          'Cannot convert "$inputNumber" to Persian words: not a valid integer');
+    }
+    if (inputNumber.length > 15) {
+      throw ArgumentError(
+          'Number "$inputNumber" exceeds maximum supported length of 15 digits');
+    }
+    int number = parsed;
     if (number == 0) {
       return "صفر";
     }

@@ -1,7 +1,13 @@
 import 'dart:core';
 
 class PersianDate {
-  toJalali(int y, int m, int d, {bool twoDigits = false}) {
+  String toJalali(int y, int m, int d, {bool twoDigits = false}) {
+    if (m < 1 || m > 12) {
+      throw ArgumentError('Invalid month: $m (expected 1-12)');
+    }
+    if (d < 1 || d > 31) {
+      throw ArgumentError('Invalid day: $d (expected 1-31)');
+    }
     var sumMonthDay = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
     var jY = 0;
     if (y > 1600) {
@@ -45,7 +51,13 @@ class PersianDate {
     return persionDate;
   }
 
-  jalaliToGregorian(int y, int m, int d, [String separator = "/"]) {
+  String jalaliToGregorian(int y, int m, int d, [String separator = "/"]) {
+    if (m < 1 || m > 12) {
+      throw ArgumentError('Invalid Jalali month: $m (expected 1-12)');
+    }
+    if (d < 1 || d > 31) {
+      throw ArgumentError('Invalid Jalali day: $d (expected 1-31)');
+    }
     int gY;
     if (y > 979) {
       gY = 1600;
@@ -89,9 +101,13 @@ class PersianDate {
       31
     ];
     int i = 0;
-    for (; i <= 12; i++) {
+    for (; i < montDays.length; i++) {
       if (gD <= montDays[i]) break;
       gD -= montDays[i];
+    }
+    if (i >= montDays.length) {
+      throw ArgumentError(
+          'Unable to convert Jalali date $y/$m/$d to Gregorian: day value out of range');
     }
     String gregorianDate;
     gregorianDate = "$gY$separator$i$separator$gD";

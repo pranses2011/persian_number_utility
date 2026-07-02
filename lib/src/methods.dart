@@ -11,11 +11,11 @@ class NumberUtility {
     String _result = "";
     number = changeDigit(number, NumStrLanguage.English);
     number = extractNumber(number, NumStrLanguage.English);
-    if (!isNumeric(number)) {
-      return "";
+    if (number.isEmpty) {
+      throw ArgumentError('Input contains no numeric digits');
     }
-    if (number == "") {
-      return '';
+    if (!isNumeric(number)) {
+      throw ArgumentError('Input "$number" is not a valid number');
     }
     switch (lang) {
       case NumStrLanguage.English:
@@ -65,7 +65,7 @@ class NumberUtility {
   static String changeDigit(String number, NumStrLanguage toDigit) {
     var persianNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     var arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    var enNumbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."];
+    var enNumbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\\."];
 
     if (toDigit == NumStrLanguage.English) {
       for (var i = 0; i < 10; i++) {
@@ -164,6 +164,11 @@ class NumberUtility {
           outputText = useAfghaniMonthName ? "حوت" : "اسفند";
           break;
         }
+      default:
+        {
+          throw ArgumentError(
+              'Invalid month number: "$monthNumber" (expected 1-12)');
+        }
     }
     return outputText;
   }
@@ -208,6 +213,11 @@ class NumberUtility {
         {
           outputText = "یکشنبه";
           break;
+        }
+      default:
+        {
+          throw ArgumentError(
+              'Invalid day number: "$dayNumber" (expected 1-7)');
         }
     }
     return outputText;
