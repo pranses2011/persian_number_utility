@@ -44,21 +44,7 @@ class NumberUtility {
 
   ///convert 123456789 to 123,456,789
   static String seRagham(String number, {String separator = ","}) {
-    String str = "";
-    var numberSplit = number.split('.');
-    number = numberSplit[0].replaceAll(separator, '');
-    for (var i = number.length; i > 0;) {
-      if (i > 3) {
-        str = separator + number.substring(i - 3, i) + str;
-      } else {
-        str = number.substring(0, i) + str;
-      }
-      i = i - 3;
-    }
-    if (numberSplit.length > 1) {
-      str += '.' + numberSplit[1];
-    }
-    return str;
+    return _groupDigits(number, groupSize: 3, separator: separator);
   }
 
   ///convert 123456789 to ۱۲۳۴۵۶۷۸۹  Or  ۱۲۳۴۵۶۷۸۹ to 123456789
@@ -91,126 +77,44 @@ class NumberUtility {
     return changeDigit(number, toDigit);
   }
 
+  static const List<String> _persianMonthNames = [
+    "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+    "مهر", "ابان", "اذر", "دی", "بهمن", "اسفند",
+  ];
+
+  static const List<String> _afghaniMonthNames = [
+    "حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله",
+    "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت",
+  ];
+
+  static const List<String> _persianDayNames = [
+    "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه", "شنبه", "یکشنبه",
+  ];
+
   /// بدست اوردن نام ماه شمسی
   static String getPersianMonthLetter(
     String monthNumber, {
     bool useAfghaniMonthName = false,
   }) {
-    monthNumber = changeDigit(monthNumber, NumStrLanguage.English);
-    String outputText = "";
-    if (monthNumber.startsWith('0')) {
-      monthNumber = monthNumber.replaceAll("0", "");
-    }
-    switch (monthNumber) {
-      case "1":
-        {
-          outputText = useAfghaniMonthName ? "حمل" : "فروردین";
-          break;
-        }
-      case "2":
-        {
-          outputText = useAfghaniMonthName ? "ثور" : "اردیبهشت";
-          break;
-        }
-      case "3":
-        {
-          outputText = useAfghaniMonthName ? "جوزا" : "خرداد";
-          break;
-        }
-      case "4":
-        {
-          outputText = useAfghaniMonthName ? "سرطان" : "تیر";
-          break;
-        }
-      case "5":
-        {
-          outputText = useAfghaniMonthName ? "اسد" : "مرداد";
-          break;
-        }
-      case "6":
-        {
-          outputText = useAfghaniMonthName ? "سنبله" : "شهریور";
-          break;
-        }
-
-      case "7":
-        {
-          outputText = useAfghaniMonthName ? "میزان" : "مهر";
-          break;
-        }
-      case "8":
-        {
-          outputText = useAfghaniMonthName ? "عقرب" : "ابان";
-          break;
-        }
-      case "9":
-        {
-          outputText = useAfghaniMonthName ? "قوس" : "اذر";
-          break;
-        }
-
-      case "10":
-        {
-          outputText = useAfghaniMonthName ? "جدی" : "دی";
-          break;
-        }
-      case "11":
-        {
-          outputText = useAfghaniMonthName ? "دلو" : "بهمن";
-          break;
-        }
-      case "12":
-        {
-          outputText = useAfghaniMonthName ? "حوت" : "اسفند";
-          break;
-        }
-    }
-    return outputText;
+    var index = _parseIndex(monthNumber);
+    if (index < 1 || index > 12) return "";
+    return useAfghaniMonthName
+        ? _afghaniMonthNames[index - 1]
+        : _persianMonthNames[index - 1];
   }
 
   /// بدست اوردن نام روز
   static String getPersianDayLetter(String dayNumber) {
-    dayNumber = changeDigit(dayNumber, NumStrLanguage.English);
-    String outputText = "";
-    if (dayNumber.startsWith('0')) dayNumber = dayNumber.replaceAll("0", "");
-    switch (dayNumber) {
-      case "1":
-        {
-          outputText = "دوشنبه";
-          break;
-        }
-      case "2":
-        {
-          outputText = "سه شنبه";
-          break;
-        }
-      case "3":
-        {
-          outputText = "چهارشنبه";
-          break;
-        }
-      case "4":
-        {
-          outputText = "پنج شنبه";
-          break;
-        }
-      case "5":
-        {
-          outputText = "جمعه";
-          break;
-        }
-      case "6":
-        {
-          outputText = "شنبه";
-          break;
-        }
-      case "7":
-        {
-          outputText = "یکشنبه";
-          break;
-        }
-    }
-    return outputText;
+    var index = _parseIndex(dayNumber);
+    if (index < 1 || index > 7) return "";
+    return _persianDayNames[index - 1];
+  }
+
+  /// Parses a digit string (Persian or English) into a 1-based int index.
+  static int _parseIndex(String input) {
+    input = changeDigit(input, NumStrLanguage.English);
+    if (input.startsWith('0')) input = input.replaceAll("0", "");
+    return int.tryParse(input) ?? 0;
   }
 
   static String getBankNameFromCardNumber(String cartNumber) {
@@ -341,18 +245,26 @@ class NumberUtility {
 
   /// جداسازی چهار رقم اعداد (استفاده معمول برای خوانا کردن شماره کارت)
   static String charRagham(String inputNumber, {String separator = "-"}) {
-    String outputString = "";
-    var numberSplit = inputNumber.split('.');
-    inputNumber = numberSplit[0].replaceAll(separator, '');
-    for (var i = inputNumber.length; i > 0;) {
-      if (i > 4) {
-        outputString =
-            separator + inputNumber.substring(i - 4, i) + outputString;
+    return _groupDigits(inputNumber, groupSize: 4, separator: separator);
+  }
+
+  /// Groups digits from right to left with the given [groupSize] and [separator].
+  static String _groupDigits(String input,
+      {required int groupSize, required String separator}) {
+    String result = "";
+    var parts = input.split('.');
+    input = parts[0].replaceAll(separator, '');
+    for (var i = input.length; i > 0;) {
+      if (i > groupSize) {
+        result = separator + input.substring(i - groupSize, i) + result;
       } else {
-        outputString = inputNumber.substring(0, i) + outputString;
+        result = input.substring(0, i) + result;
       }
-      i = i - 4;
+      i = i - groupSize;
     }
-    return outputString;
+    if (parts.length > 1) {
+      result += '.' + parts[1];
+    }
+    return result;
   }
 }
