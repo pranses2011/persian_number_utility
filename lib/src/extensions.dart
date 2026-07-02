@@ -52,38 +52,48 @@ extension StringExtensions on String {
 
   /// استفاده شود toPersianDate به خاطر اشتباه نوشتاری در متد از
   String toPersinaDate({NumStrLanguage digitType = NumStrLanguage.Farsi}) {
-    try {
-      var inputStr = replaceAll("/", "-");
-      var splitedStr = inputStr.split("-");
-      if (splitedStr[2].length == 1) {
-        splitedStr[2] = "0" + splitedStr[2];
-      }
-      if (splitedStr[1].length == 1) {
-        splitedStr[1] = "0" + splitedStr[1];
-      }
-      var changedToDate = DateTime.parse(splitedStr.join("-"));
-      return changedToDate.toPersianDate(digitType: digitType);
-    } catch (e) {
-      return "0000/00/00";
+    var inputStr = replaceAll("/", "-");
+    var splitedStr = inputStr.split("-");
+    if (splitedStr.length < 3) {
+      throw FormatException(
+          'Invalid date format: expected "YYYY-MM-DD" or "YYYY/MM/DD", got "$this"');
     }
+    if (splitedStr[2].length == 1) {
+      splitedStr[2] = "0" + splitedStr[2];
+    }
+    if (splitedStr[1].length == 1) {
+      splitedStr[1] = "0" + splitedStr[1];
+    }
+    var dateStr = splitedStr.join("-");
+    var changedToDate = DateTime.tryParse(dateStr);
+    if (changedToDate == null) {
+      throw FormatException(
+          'Unable to parse date: "$this" (normalized to "$dateStr")');
+    }
+    return changedToDate.toPersianDate(digitType: digitType);
   }
 
   ///تبدیل تاریخ از متن به تاریخ شمسی
   String toPersianDate({NumStrLanguage digitType = NumStrLanguage.Farsi}) {
-    try {
-      var inputStr = replaceAll("/", "-");
-      var splitedStr = inputStr.split("-");
-      if (splitedStr[2].length == 1) {
-        splitedStr[2] = "0" + splitedStr[2];
-      }
-      if (splitedStr[1].length == 1) {
-        splitedStr[1] = "0" + splitedStr[1];
-      }
-      var changedToDate = DateTime.parse(splitedStr.join("-"));
-      return changedToDate.toPersianDate(digitType: digitType);
-    } catch (e) {
-      return "0000/00/00";
+    var inputStr = replaceAll("/", "-");
+    var splitedStr = inputStr.split("-");
+    if (splitedStr.length < 3) {
+      throw FormatException(
+          'Invalid date format: expected "YYYY-MM-DD" or "YYYY/MM/DD", got "$this"');
     }
+    if (splitedStr[2].length == 1) {
+      splitedStr[2] = "0" + splitedStr[2];
+    }
+    if (splitedStr[1].length == 1) {
+      splitedStr[1] = "0" + splitedStr[1];
+    }
+    var dateStr = splitedStr.join("-");
+    var changedToDate = DateTime.tryParse(dateStr);
+    if (changedToDate == null) {
+      throw FormatException(
+          'Unable to parse date: "$this" (normalized to "$dateStr")');
+    }
+    return changedToDate.toPersianDate(digitType: digitType);
   }
 
   //صحیح بودن کد ملی ایرانیان
@@ -104,14 +114,30 @@ extension StringExtensions on String {
   //تبدیل به تومان - Convert price to Toman
   String beToman() {
     var strNumber = NumberUtility.extractNumber(this, NumStrLanguage.English);
-    var convertedNumber = int.parse(strNumber);
+    if (strNumber.isEmpty) {
+      throw FormatException(
+          'No numeric digits found in "$this" to convert to Toman');
+    }
+    var convertedNumber = int.tryParse(strNumber);
+    if (convertedNumber == null) {
+      throw FormatException(
+          'Unable to parse extracted number "$strNumber" from "$this"');
+    }
     return (convertedNumber / 10).toString().replaceAll('.0', '');
   }
 
   //تبدیل به ریال - Convert price to Rial
   String beRial() {
     var strNumber = NumberUtility.extractNumber(this, NumStrLanguage.English);
-    var convertedNumber = int.parse(strNumber);
+    if (strNumber.isEmpty) {
+      throw FormatException(
+          'No numeric digits found in "$this" to convert to Rial');
+    }
+    var convertedNumber = int.tryParse(strNumber);
+    if (convertedNumber == null) {
+      throw FormatException(
+          'Unable to parse extracted number "$strNumber" from "$this"');
+    }
     return (convertedNumber * 10).toString();
   }
 
@@ -189,6 +215,10 @@ extension PersianDateTimeExtensions on DateTime {
   }) {
     var input = toPersianDate();
     var splitedStr = input.split("/");
+    if (splitedStr.length < 3) {
+      throw FormatException(
+          'Unexpected Persian date format: "$input" (expected "YYYY/MM/DD")');
+    }
     String outputString = "";
 
     outputString += showDayStr
