@@ -65,7 +65,7 @@ class NumberUtility {
   static String changeDigit(String number, NumStrLanguage toDigit) {
     var persianNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     var arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    var enNumbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."];
+    var enNumbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
     if (toDigit == NumStrLanguage.English) {
       for (var i = 0; i < 10; i++) {

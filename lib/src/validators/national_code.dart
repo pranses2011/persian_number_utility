@@ -7,7 +7,7 @@ class NationalCode {
     }
     inputString = inputString.padLeft(10, '0');
 
-    if (inputString.length != 10 && !inputString.isNumeric()) {
+    if (inputString.length != 10 || !inputString.isNumeric()) {
       return false;
     }
 

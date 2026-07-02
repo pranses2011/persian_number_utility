@@ -1,7 +1,7 @@
 import 'dart:core';
 
 class PersianDate {
-  toJalali(int y, int m, int d, {bool twoDigits = false}) {
+  String toJalali(int y, int m, int d, {bool twoDigits = false}) {
     var sumMonthDay = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
     var jY = 0;
     if (y > 1600) {
@@ -45,7 +45,7 @@ class PersianDate {
     return persionDate;
   }
 
-  jalaliToGregorian(int y, int m, int d, [String separator = "/"]) {
+  String jalaliToGregorian(int y, int m, int d, [String separator = "/"]) {
     int gY;
     if (y > 979) {
       gY = 1600;
