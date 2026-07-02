@@ -7,6 +7,21 @@ import 'methods.dart';
 import 'validators/bank_validator.dart';
 import 'validators/national_code.dart';
 
+/// Parses a date string (e.g. "2020-10-07" or "2020/10/7") and converts it
+/// to a Persian (Jalali) date string.
+String _parseDateString(String input, NumStrLanguage digitType) {
+  try {
+    var normalized = input.replaceAll("/", "-");
+    var parts = normalized.split("-");
+    if (parts[2].length == 1) parts[2] = "0" + parts[2];
+    if (parts[1].length == 1) parts[1] = "0" + parts[1];
+    var date = DateTime.parse(parts.join("-"));
+    return date.toPersianDate(digitType: digitType);
+  } catch (e) {
+    return "0000/00/00";
+  }
+}
+
 extension StringExtensions on String {
   ///convert 123456789 to ۱۲۳۴۵۶۷۸۹
   String toPersianDigit() {
@@ -52,38 +67,12 @@ extension StringExtensions on String {
 
   /// استفاده شود toPersianDate به خاطر اشتباه نوشتاری در متد از
   String toPersinaDate({NumStrLanguage digitType = NumStrLanguage.Farsi}) {
-    try {
-      var inputStr = replaceAll("/", "-");
-      var splitedStr = inputStr.split("-");
-      if (splitedStr[2].length == 1) {
-        splitedStr[2] = "0" + splitedStr[2];
-      }
-      if (splitedStr[1].length == 1) {
-        splitedStr[1] = "0" + splitedStr[1];
-      }
-      var changedToDate = DateTime.parse(splitedStr.join("-"));
-      return changedToDate.toPersianDate(digitType: digitType);
-    } catch (e) {
-      return "0000/00/00";
-    }
+    return toPersianDate(digitType: digitType);
   }
 
   ///تبدیل تاریخ از متن به تاریخ شمسی
   String toPersianDate({NumStrLanguage digitType = NumStrLanguage.Farsi}) {
-    try {
-      var inputStr = replaceAll("/", "-");
-      var splitedStr = inputStr.split("-");
-      if (splitedStr[2].length == 1) {
-        splitedStr[2] = "0" + splitedStr[2];
-      }
-      if (splitedStr[1].length == 1) {
-        splitedStr[1] = "0" + splitedStr[1];
-      }
-      var changedToDate = DateTime.parse(splitedStr.join("-"));
-      return changedToDate.toPersianDate(digitType: digitType);
-    } catch (e) {
-      return "0000/00/00";
-    }
+    return _parseDateString(this, digitType);
   }
 
   //صحیح بودن کد ملی ایرانیان
